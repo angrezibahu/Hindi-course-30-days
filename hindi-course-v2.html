@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Hindi for Family</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap');
+    
+    :root {
+      --bg-deep: #0f0f1a;
+      --bg-card: #1a1a2e;
+      --bg-card-hover: #252542;
+      --accent-warm: #ff6b35;
+      --accent-gold: #f7c94b;
+      --accent-coral: #ff8a5c;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b8;
+      --text-muted: #6b6b80;
+      --success: #4ade80;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    
+    .hindi {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+    
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px;
+      padding-bottom: 100px;
+    }
+    
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 30px 0 40px;
+      position: relative;
+    }
+    
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,107,53,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    
+    .tagline {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 300;
+    }
+    
+    /* Progress Bar */
+    .progress-container {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .progress-label {
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    
+    .progress-stats {
+      color: var(--accent-gold);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: var(--bg-deep);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-warm), var(--accent-gold));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    /* Week Tabs */
+    .week-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    
+    .week-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .week-tab {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      background: var(--bg-card);
+      border: none;
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .week-tab:hover {
+      background: var(--bg-card-hover);
+    }
+    
+    .week-tab.active {
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-coral));
+      color: white;
+    }
+    
+    /* Day Cards */
+    .days-grid {
+      display: grid;
+      gap: 12px;
+    }
+    
+    .day-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    
+    .day-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    
+    .day-card.completed {
+      border-color: rgba(74, 222, 128, 0.3);
+    }
+    
+    .day-card.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .day-card.locked:hover {
+      transform: none;
+      background: var(--bg-card);
+    }
+    
+    .day-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-deep);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .day-info {
+      flex: 1;
+    }
+    
+    .day-number {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    
+    .day-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    
+    .day-status {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+    
+    .day-status.completed {
+      background: var(--success);
+      color: var(--bg-deep);
+    }
+    
+    .day-status.current {
+      background: var(--accent-warm);
+      color: white;
+    }
+    
+    .day-status.locked {
+      background: var(--bg-deep);
+      color: var(--text-muted);
+    }
+    
+    /* Lesson View */
+    .lesson-view {
+      display: none;
+    }
+    
+    .lesson-view.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 10px 0;
+      margin-bottom: 20px;
+    }
+    
+    .back-btn:hover {
+      color: var(--text-primary);
+    }
+    
+    .lesson-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .lesson-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+    
+    .lesson-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .lesson-category {
+      color: var(--accent-gold);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    /* Phrase Cards */
+    .phrases-section {
+      margin-bottom: 30px;
+    }
+    
+    .section-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    
+    .phrase-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .phrase-card:hover {
+      background: var(--bg-card-hover);
+    }
+    
+    .phrase-card:active {
+      transform: scale(0.98);
+    }
+    
+    .phrase-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    
+    .phrase-hindi {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .phrase-roman {
+      color: var(--accent-coral);
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+    
+    .phrase-speak {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-coral));
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+    
+    .phrase-speak:hover {
+      transform: scale(1.1);
+    }
+    
+    .phrase-speak:active {
+      transform: scale(0.95);
+    }
+    
+    .phrase-english {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    
+    .phrase-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .phrase-pronunciation {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    
+    .phrase-context {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      background: rgba(247, 201, 75, 0.1);
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    
+    /* Fun Fact */
+    .fun-fact {
+      background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(247,201,75,0.1));
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 30px;
+      border-left: 3px solid var(--accent-gold);
+    }
+    
+    .fun-fact-label {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .fun-fact-text {
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    
+    /* Practice Challenge */
+    .practice-box {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    .practice-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    
+    .practice-text {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    /* Quiz Section */
+    .quiz-section {
+      margin-bottom: 30px;
+    }
+    
+    .quiz-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    
+    .quiz-progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    
+    .quiz-dot {
+      flex: 1;
+      height: 4px;
+      background: var(--bg-deep);
+      border-radius: 2px;
+    }
+    
+    .quiz-dot.answered {
+      background: var(--success);
+    }
+    
+    .quiz-dot.current {
+      background: var(--accent-warm);
+    }
+    
+    .quiz-question {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    
+    .quiz-prompt {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+    }
+    
+    .quiz-option {
+      background: var(--bg-deep);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--accent-warm);
+    }
+    
+    .quiz-option.selected {
+      border-color: var(--accent-warm);
+      background: rgba(255,107,53,0.1);
+    }
+    
+    .quiz-option.correct {
+      border-color: var(--success);
+      background: rgba(74,222,128,0.1);
+    }
+    
+    .quiz-option.incorrect {
+      border-color: #ef4444;
+      background: rgba(239,68,68,0.1);
+    }
+    
+    .quiz-option:disabled {
+      cursor: default;
+    }
+    
+    .quiz-result {
+      text-align: center;
+      padding: 20px 0;
+    }
+    
+    .quiz-score {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .quiz-message {
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+    
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-warm), var(--accent-coral));
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255,107,53,0.3);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+    
+    /* Complete Lesson Button */
+    .complete-btn {
+      margin-top: 20px;
+    }
+    
+    /* Tab Content */
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* Lesson Tabs */
+    .lesson-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+    
+    .lesson-tab {
+      flex: 1;
+      padding: 12px;
+      background: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .lesson-tab.active {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+    }
+    
+    /* Home View */
+    .home-view {
+      display: block;
+    }
+    
+    .home-view.hidden {
+      display: none;
+    }
+    
+    /* Version info */
+    .version-info {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 380px) {
+      .app {
+        padding: 16px;
+      }
+      
+      .phrase-hindi {
+        font-size: 1.3rem;
+      }
+      
+      .phrase-roman {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Home View -->
+    <div class="home-view" id="homeView">
+      <header class="header">
+        <h1 class="logo">Hindi for Family</h1>
+        <p class="tagline" id="tagline">30 days to conversation</p>
+      </header>
+      
+      <div class="progress-container">
+        <div class="progress-header">
+          <span class="progress-label">Your Progress</span>
+          <span class="progress-stats" id="progressStats">0/30 days</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+      
+      <div class="week-tabs" id="weekTabs"></div>
+      
+      <div class="days-grid" id="daysGrid"></div>
+      
+      <div class="version-info" id="versionInfo"></div>
+    </div>
+    
+    <!-- Lesson View -->
+    <div class="lesson-view" id="lessonView">
+      <button class="back-btn" id="backBtn">
+        <span>←</span> Back to lessons
+      </button>
+      
+      <div class="lesson-header">
+        <div class="lesson-icon" id="lessonIcon">👋</div>
+        <h2 class="lesson-title" id="lessonTitle">Hello & Goodbye</h2>
+        <span class="lesson-category" id="lessonCategory">Greetings</span>
+      </div>
+      
+      <div class="lesson-tabs">
+        <button class="lesson-tab active" data-tab="learn">Learn</button>
+        <button class="lesson-tab" data-tab="quiz">Quiz</button>
+      </div>
+      
+      <div class="tab-content active" id="learnTab">
+        <div class="phrases-section">
+          <h3 class="section-title">Today's Phrases</h3>
+          <div id="phrasesList"></div>
+        </div>
+        
+        <div class="fun-fact" id="funFact">
+          <div class="fun-fact-label">💡 Fun Fact</div>
+          <p class="fun-fact-text" id="funFactText"></p>
+        </div>
+        
+        <div class="practice-box">
+          <div class="practice-label">🎯 Today's Challenge</div>
+          <p class="practice-text" id="practiceText"></p>
+        </div>
+        
+        <button class="btn btn-primary complete-btn" id="startQuizBtn">
+          Take the Quiz →
+        </button>
+      </div>
+      
+      <div class="tab-content" id="quizTab">
+        <div class="quiz-section">
+          <div class="quiz-card" id="quizCard">
+            <div class="quiz-progress" id="quizProgress"></div>
+            <div id="quizContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // COURSE CONFIGURATION
+    // ==========================================
+    
+    const COURSE_VERSION = "1.0.0";
+    const STORAGE_KEY = "hindiFamilyCourse";
+    
+    // ==========================================
+    // LESSON DATABASE
+    // Each lesson has a unique ID that NEVER changes
+    // ==========================================
+    
+    const lessonDatabase = {
+      // ===== WEEK 1: Foundations =====
+      "w1-greetings-hello": {
+        id: "w1-greetings-hello",
+        title: "Hello & Goodbye",
+        category: "Greetings",
+        icon: "👋",
+        phrases: [
+          { hindi: "नमस्ते", roman: "Namaste", english: "Hello / Goodbye", pronunciation: "nuh-MUS-tay", context: "Any time of day!", speakText: "Namaste" },
+          { hindi: "नमस्कार", roman: "Namaskar", english: "Respectful Hello", pronunciation: "nuh-mus-KAAR", context: "For elders", speakText: "Namaskar" },
+          { hindi: "फिर मिलेंगे", roman: "Phir milenge", english: "See you later", pronunciation: "fir mi-LEN-gay", context: "When leaving", speakText: "Phir milenge" }
+        ],
+        funFact: "Namaste means 'I bow to you' — it shows respect and is used for both hello AND goodbye!",
+        practice: "Say Namaste to everyone at home today, with your hands pressed together!"
+      },
+      
+      "w1-greetings-howareyou": {
+        id: "w1-greetings-howareyou",
+        title: "How Are You?",
+        category: "Greetings",
+        icon: "💬",
+        phrases: [
+          { hindi: "आप कैसे हैं?", roman: "Aap kaise hain?", english: "How are you? (respectful)", pronunciation: "aap KAY-say hayn", context: "For elders", speakText: "Aap kaise hain" },
+          { hindi: "तुम कैसे हो?", roman: "Tum kaise ho?", english: "How are you? (friendly)", pronunciation: "tum KAY-say ho", context: "For friends", speakText: "Tum kaise ho" },
+          { hindi: "मैं ठीक हूँ", roman: "Main theek hoon", english: "I am fine", pronunciation: "mayn teek hoon", context: "Common reply", speakText: "Main theek hoon" },
+          { hindi: "बहुत अच्छा", roman: "Bahut accha", english: "Very good", pronunciation: "ba-HOOT uch-CHAA", context: "Great response!", speakText: "Bahut accha" }
+        ],
+        funFact: "Hindi has formal (aap) and informal (tum) versions of 'you' — use 'aap' with elders to show respect!",
+        practice: "Ask a relative 'Aap kaise hain?' and respond with 'Main theek hoon'!"
+      },
+      
+      "w1-manners-thanks": {
+        id: "w1-manners-thanks",
+        title: "Please & Thank You",
+        category: "Manners",
+        icon: "🙏",
+        phrases: [
+          { hindi: "शुक्रिया", roman: "Shukriya", english: "Thank you", pronunciation: "shuk-REE-ya", context: "Everyday thanks", speakText: "Shukriya" },
+          { hindi: "धन्यवाद", roman: "Dhanyavaad", english: "Thank you (formal)", pronunciation: "dun-ya-VAAD", context: "More formal", speakText: "Dhanyavaad" },
+          { hindi: "कृपया", roman: "Kripaya", english: "Please", pronunciation: "kri-PU-ya", context: "Being polite", speakText: "Kripaya" }
+        ],
+        funFact: "'Shukriya' comes from Arabic and is commonly used across India. 'Dhanyavaad' is the Sanskrit-origin word!",
+        practice: "Use Shukriya at least 5 times today when someone helps you!"
+      },
+      
+      "w1-numbers-1to5": {
+        id: "w1-numbers-1to5",
+        title: "Numbers 1-5",
+        category: "Numbers",
+        icon: "🔢",
+        phrases: [
+          { hindi: "एक", roman: "Ek", english: "One (1)", pronunciation: "ek", context: "1", speakText: "Ek" },
+          { hindi: "दो", roman: "Do", english: "Two (2)", pronunciation: "doh", context: "2", speakText: "Do" },
+          { hindi: "तीन", roman: "Teen", english: "Three (3)", pronunciation: "teen", context: "3", speakText: "Teen" },
+          { hindi: "चार", roman: "Chaar", english: "Four (4)", pronunciation: "chaar", context: "4", speakText: "Chaar" },
+          { hindi: "पाँच", roman: "Paanch", english: "Five (5)", pronunciation: "paanch", context: "5", speakText: "Paanch" }
+        ],
+        funFact: "Hindi numbers are used all over India, even in regions that speak other languages!",
+        practice: "Count your fingers in Hindi: Ek, do, teen, chaar, paanch!"
+      },
+      
+      "w1-numbers-6to10": {
+        id: "w1-numbers-6to10",
+        title: "Numbers 6-10",
+        category: "Numbers",
+        icon: "🔢",
+        phrases: [
+          { hindi: "छह", roman: "Chhe", english: "Six (6)", pronunciation: "cheh", context: "6", speakText: "Chhe" },
+          { hindi: "सात", roman: "Saat", english: "Seven (7)", pronunciation: "saat", context: "7", speakText: "Saat" },
+          { hindi: "आठ", roman: "Aath", english: "Eight (8)", pronunciation: "aath", context: "8", speakText: "Aath" },
+          { hindi: "नौ", roman: "Nau", english: "Nine (9)", pronunciation: "now", context: "9", speakText: "Nau" },
+          { hindi: "दस", roman: "Das", english: "Ten (10)", pronunciation: "dus", context: "10", speakText: "Das" }
+        ],
+        funFact: "Now you can count to 10! 'Das' means ten — you might hear 'das minute' (10 minutes) a lot!",
+        practice: "Count backwards from das to ek. Then count your toes!"
+      },
+      
+      "w1-identity-aboutme": {
+        id: "w1-identity-aboutme",
+        title: "About Me",
+        category: "Identity",
+        icon: "🙋",
+        phrases: [
+          { hindi: "मेरा नाम ___ है", roman: "Mera naam ___ hai", english: "My name is ___", pronunciation: "MAY-ra naam ___ hay", context: "Say your name!", speakText: "Mera naam Rahul hai" },
+          { hindi: "मैं ___ साल का हूँ", roman: "Main ___ saal ka hoon", english: "I am ___ years old (boy)", pronunciation: "mayn ___ saal kaa hoon", context: "Use a number!", speakText: "Main saat saal ka hoon" },
+          { hindi: "मैं ___ साल की हूँ", roman: "Main ___ saal ki hoon", english: "I am ___ years old (girl)", pronunciation: "mayn ___ saal kee hoon", context: "Use a number!", speakText: "Main saat saal ki hoon" },
+          { hindi: "मैं खुश हूँ", roman: "Main khush hoon", english: "I am happy", pronunciation: "mayn khoosh hoon", context: "Express feelings!", speakText: "Main khush hoon" }
+        ],
+        funFact: "Hindi changes some words for boys (ka) and girls (ki). It's like a built-in 'he/she' in the word!",
+        practice: "Tell a relative: 'Mera naam ___ hai. Main ___ saal ka/ki hoon.' using a number you learned!"
+      },
+      
+      "w1-review": {
+        id: "w1-review",
+        title: "Week 1 Review",
+        category: "Review",
+        icon: "⭐",
+        phrases: [
+          { hindi: "नमस्ते, आप कैसे हैं?", roman: "Namaste, aap kaise hain?", english: "Hello, how are you?", pronunciation: "nuh-MUS-tay, aap KAY-say hayn", context: "Full greeting!", speakText: "Namaste, aap kaise hain" },
+          { hindi: "मैं ठीक हूँ, शुक्रिया", roman: "Main theek hoon, shukriya", english: "I am fine, thank you", pronunciation: "mayn teek hoon, shuk-REE-ya", context: "Polite response", speakText: "Main theek hoon, shukriya" },
+          { hindi: "एक, दो, तीन, चार, पाँच", roman: "Ek, do, teen, chaar, paanch", english: "1, 2, 3, 4, 5", pronunciation: "ek, doh, teen, chaar, paanch", context: "Count them!", speakText: "Ek, do, teen, chaar, paanch" }
+        ],
+        funFact: "You've learned greetings, manners, numbers 1-10, and how to introduce yourself! That's over 20 phrases!",
+        practice: "Have a mini conversation with a relative using everything from this week!"
+      },
+      
+      // ===== WEEK 2: Family & Basics =====
+      "w2-basics-yesno": {
+        id: "w2-basics-yesno",
+        title: "Yes, No & Sorry",
+        category: "Basics",
+        icon: "✅",
+        phrases: [
+          { hindi: "हाँ", roman: "Haan", english: "Yes", pronunciation: "haahn", context: "Simple yes", speakText: "Haan" },
+          { hindi: "जी हाँ", roman: "Ji haan", english: "Yes (respectful)", pronunciation: "jee haahn", context: "For elders", speakText: "Ji haan" },
+          { hindi: "नहीं", roman: "Nahin", english: "No", pronunciation: "na-HEEN", context: "Simple no", speakText: "Nahin" },
+          { hindi: "जी नहीं", roman: "Ji nahin", english: "No (respectful)", pronunciation: "jee na-HEEN", context: "For elders", speakText: "Ji nahin" },
+          { hindi: "माफ़ कीजिए", roman: "Maaf kijiye", english: "Sorry / Excuse me", pronunciation: "maaf KEE-ji-yay", context: "Very polite", speakText: "Maaf kijiye" }
+        ],
+        funFact: "'Ji' is a magic word in Hindi — add it to almost anything to be more polite and respectful!",
+        practice: "Practice saying 'Ji haan' and 'Ji nahin' when someone asks you something today!"
+      },
+      
+      "w2-family-parents": {
+        id: "w2-family-parents",
+        title: "Family - Parents & Siblings",
+        category: "Family",
+        icon: "👪",
+        phrases: [
+          { hindi: "मम्मी / माँ", roman: "Mummy / Maa", english: "Mum / Mother", pronunciation: "MUM-ee / maa", context: "Mummy is common!", speakText: "Mummy" },
+          { hindi: "पापा / पिता", roman: "Papa / Pita", english: "Dad / Father", pronunciation: "PAA-paa / pi-TAA", context: "Papa is everyday", speakText: "Papa" },
+          { hindi: "भाई", roman: "Bhai", english: "Brother", pronunciation: "bhaai", context: "Also for male friends!", speakText: "Bhai" },
+          { hindi: "बहन", roman: "Behen", english: "Sister", pronunciation: "beh-HEN", context: "Also for female friends!", speakText: "Behen" }
+        ],
+        funFact: "In India, you might call any older boy 'bhai' and older girl 'behen' even if they're not your actual sibling!",
+        practice: "Tell a relative about your family using these words!"
+      },
+      
+      "w2-family-grandparents": {
+        id: "w2-family-grandparents",
+        title: "Family - Grandparents",
+        category: "Family",
+        icon: "👵",
+        phrases: [
+          { hindi: "दादा", roman: "Dada", english: "Grandfather (dad's side)", pronunciation: "DAA-daa", context: "Father's father", speakText: "Dada" },
+          { hindi: "दादी", roman: "Dadi", english: "Grandmother (dad's side)", pronunciation: "DAA-dee", context: "Father's mother", speakText: "Dadi" },
+          { hindi: "नाना", roman: "Nana", english: "Grandfather (mum's side)", pronunciation: "NAA-naa", context: "Mother's father", speakText: "Nana" },
+          { hindi: "नानी", roman: "Nani", english: "Grandmother (mum's side)", pronunciation: "NAA-nee", context: "Mother's mother", speakText: "Nani" }
+        ],
+        funFact: "Hindi has different words for grandparents from each side of the family — more specific than English!",
+        practice: "Call your grandparents by their Hindi names today!"
+      },
+      
+      "w2-family-auntsuncles": {
+        id: "w2-family-auntsuncles",
+        title: "Family - Aunts & Uncles",
+        category: "Family",
+        icon: "👫",
+        phrases: [
+          { hindi: "चाचा", roman: "Chacha", english: "Uncle (dad's younger brother)", pronunciation: "CHAA-chaa", context: "Father's younger bro", speakText: "Chacha" },
+          { hindi: "चाची", roman: "Chachi", english: "Chacha's wife", pronunciation: "CHAA-chee", context: "His wife", speakText: "Chachi" },
+          { hindi: "मामा", roman: "Mama", english: "Uncle (mum's brother)", pronunciation: "MAA-maa", context: "Mother's brother", speakText: "Mama" },
+          { hindi: "मामी", roman: "Mami", english: "Mama's wife", pronunciation: "MAA-mee", context: "His wife", speakText: "Mami" }
+        ],
+        funFact: "Hindi has SO many words for aunts and uncles — each one tells you exactly how they're related to you!",
+        practice: "Work out what to call your aunts and uncles in Hindi based on which side they're from!"
+      },
+      
+      "w2-expressions-wantlike": {
+        id: "w2-expressions-wantlike",
+        title: "I Want & I Like",
+        category: "Expressions",
+        icon: "❤️",
+        phrases: [
+          { hindi: "मुझे चाहिए", roman: "Mujhe chahiye", english: "I want / I need", pronunciation: "MUJ-hay chaa-HI-yay", context: "Asking for things", speakText: "Mujhe chahiye" },
+          { hindi: "मुझे पसंद है", roman: "Mujhe pasand hai", english: "I like", pronunciation: "MUJ-hay puh-SUND hay", context: "Expressing likes", speakText: "Mujhe pasand hai" },
+          { hindi: "मुझे नहीं चाहिए", roman: "Mujhe nahin chahiye", english: "I don't want", pronunciation: "MUJ-hay na-HEEN chaa-HI-yay", context: "Declining politely", speakText: "Mujhe nahin chahiye" }
+        ],
+        funFact: "'Mujhe' means 'to me' — so 'mujhe pasand hai' literally means 'it is liked to me'!",
+        practice: "Tell someone what you want using 'Mujhe ___ chahiye' — try with 'paani' (water)!"
+      },
+      
+      "w2-vocab-things": {
+        id: "w2-vocab-things",
+        title: "Common Things",
+        category: "Vocabulary",
+        icon: "📦",
+        phrases: [
+          { hindi: "पानी", roman: "Paani", english: "Water", pronunciation: "PAA-nee", context: "Very useful!", speakText: "Paani" },
+          { hindi: "खाना", roman: "Khana", english: "Food", pronunciation: "KHAA-naa", context: "Meals", speakText: "Khana" },
+          { hindi: "दूध", roman: "Doodh", english: "Milk", pronunciation: "doodh", context: "Drink", speakText: "Doodh" },
+          { hindi: "चाय", roman: "Chai", english: "Tea", pronunciation: "chaai", context: "Very popular!", speakText: "Chai" }
+        ],
+        funFact: "'Chai' is so important in India that offering tea to guests is a sign of hospitality. You'll hear 'Chai?' a lot!",
+        practice: "Ask for water: 'Mujhe paani chahiye' — combine with the previous lesson!"
+      },
+      
+      "w2-review": {
+        id: "w2-review",
+        title: "Week 2 Review",
+        category: "Review",
+        icon: "⭐",
+        phrases: [
+          { hindi: "मुझे पानी चाहिए", roman: "Mujhe paani chahiye", english: "I want water", pronunciation: "MUJ-hay PAA-nee chaa-HI-yay", context: "Useful request!", speakText: "Mujhe paani chahiye" },
+          { hindi: "जी हाँ, शुक्रिया", roman: "Ji haan, shukriya", english: "Yes please, thank you", pronunciation: "jee haahn, shuk-REE-ya", context: "Polite acceptance", speakText: "Ji haan, shukriya" },
+          { hindi: "नमस्ते दादी", roman: "Namaste Dadi", english: "Hello Grandmother", pronunciation: "nuh-MUS-tay DAA-dee", context: "Greeting family!", speakText: "Namaste Dadi" }
+        ],
+        funFact: "You now know family members, basic needs, and polite expressions. You can have real conversations!",
+        practice: "Greet a family member by their Hindi title and ask 'Aap kaise hain?'"
+      },
+      
+      // ===== WEEK 3: Actions & Places =====
+      "w3-actions-comego": {
+        id: "w3-actions-comego",
+        title: "Come & Go",
+        category: "Actions",
+        icon: "🚶",
+        phrases: [
+          { hindi: "आओ", roman: "Aao", english: "Come (friendly)", pronunciation: "AA-oh", context: "To friends", speakText: "Aao" },
+          { hindi: "आइए", roman: "Aaiye", english: "Come (respectful)", pronunciation: "AA-i-yay", context: "To elders", speakText: "Aaiye" },
+          { hindi: "जाओ", roman: "Jao", english: "Go (friendly)", pronunciation: "JAA-oh", context: "To friends", speakText: "Jao" },
+          { hindi: "चलो", roman: "Chalo", english: "Let's go!", pronunciation: "CHUH-lo", context: "Very common!", speakText: "Chalo" }
+        ],
+        funFact: "'Chalo' is one of the most useful Hindi words — use it to get everyone moving!",
+        practice: "Say 'Chalo!' when it's time to leave somewhere!"
+      },
+      
+      "w3-directions-herethere": {
+        id: "w3-directions-herethere",
+        title: "Here, There & Where",
+        category: "Directions",
+        icon: "📍",
+        phrases: [
+          { hindi: "यहाँ", roman: "Yahan", english: "Here", pronunciation: "ya-HAAN", context: "This place", speakText: "Yahan" },
+          { hindi: "वहाँ", roman: "Wahan", english: "There", pronunciation: "wa-HAAN", context: "That place", speakText: "Wahan" },
+          { hindi: "कहाँ?", roman: "Kahan?", english: "Where?", pronunciation: "ka-HAAN", context: "Asking location", speakText: "Kahan" },
+          { hindi: "___ कहाँ है?", roman: "___ kahan hai?", english: "Where is ___?", pronunciation: "___ ka-HAAN hay", context: "Finding things", speakText: "Paani kahan hai" }
+        ],
+        funFact: "Notice the pattern? Yahan, wahan, kahan — they all rhyme and end the same way!",
+        practice: "Ask 'Paani kahan hai?' (Where is the water?) — use things you know!"
+      },
+      
+      "w3-vocab-places1": {
+        id: "w3-vocab-places1",
+        title: "Places",
+        category: "Vocabulary",
+        icon: "🏫",
+        phrases: [
+          { hindi: "घर", roman: "Ghar", english: "Home / House", pronunciation: "gur", context: "Your home", speakText: "Ghar" },
+          { hindi: "स्कूल", roman: "School", english: "School", pronunciation: "school", context: "Same word!", speakText: "School" },
+          { hindi: "दुकान", roman: "Dukaan", english: "Shop", pronunciation: "doo-KAAN", context: "Store", speakText: "Dukaan" },
+          { hindi: "मंदिर", roman: "Mandir", english: "Temple", pronunciation: "MUN-dir", context: "Hindu temple", speakText: "Mandir" }
+        ],
+        funFact: "Many English words like 'school' and 'hospital' are used in Hindi too — they're borrowed words!",
+        practice: "Say where you're going: 'Main school jaa raha hoon' (I'm going to school)!"
+      },
+      
+      "w3-vocab-places2": {
+        id: "w3-vocab-places2",
+        title: "More Places",
+        category: "Vocabulary",
+        icon: "🏥",
+        phrases: [
+          { hindi: "हॉस्पिटल", roman: "Hospital", english: "Hospital", pronunciation: "HOS-pi-tul", context: "Same word!", speakText: "Hospital" },
+          { hindi: "स्टेशन", roman: "Station", english: "Station", pronunciation: "STAY-shun", context: "Train/bus", speakText: "Station" },
+          { hindi: "बाज़ार", roman: "Bazaar", english: "Market", pronunciation: "baa-ZAAR", context: "Shopping area", speakText: "Bazaar" },
+          { hindi: "पार्क", roman: "Park", english: "Park", pronunciation: "park", context: "Same word!", speakText: "Park" }
+        ],
+        funFact: "'Bazaar' is an Urdu/Persian word that English borrowed! So it went Hindi → English.",
+        practice: "Combine with 'kahan hai': 'Station kahan hai?' (Where is the station?)"
+      },
+      
+      "w3-needs-hungrythirsty": {
+        id: "w3-needs-hungrythirsty",
+        title: "Hungry & Thirsty",
+        category: "Needs",
+        icon: "🍽️",
+        phrases: [
+          { hindi: "मुझे भूख लगी है", roman: "Mujhe bhookh lagi hai", english: "I am hungry", pronunciation: "MUJ-hay bhookh LUH-gee hay", context: "Feeling hungry", speakText: "Mujhe bhookh lagi hai" },
+          { hindi: "मुझे प्यास लगी है", roman: "Mujhe pyaas lagi hai", english: "I am thirsty", pronunciation: "MUJ-hay pyaas LUH-gee hay", context: "Need a drink", speakText: "Mujhe pyaas lagi hai" },
+          { hindi: "खाना खाओ", roman: "Khana khao", english: "Eat food", pronunciation: "KHAA-naa KHAA-oh", context: "Invitation to eat", speakText: "Khana khao" }
+        ],
+        funFact: "In Hindi you don't say 'I am hungry' — you say 'hunger has attached to me'. Different way of thinking!",
+        practice: "Before meals, say 'Mujhe bhookh lagi hai!' and see if someone offers khana!"
+      },
+      
+      "w3-actions-givetake": {
+        id: "w3-actions-givetake",
+        title: "Give & Take",
+        category: "Actions",
+        icon: "🤲",
+        phrases: [
+          { hindi: "दो", roman: "Do", english: "Give (friendly)", pronunciation: "doh", context: "Same as 'two'!", speakText: "Do" },
+          { hindi: "दीजिए", roman: "Dijiye", english: "Please give (respectful)", pronunciation: "DEE-ji-yay", context: "To elders", speakText: "Dijiye" },
+          { hindi: "लो", roman: "Lo", english: "Take (friendly)", pronunciation: "loh", context: "Here, take it", speakText: "Lo" },
+          { hindi: "लीजिए", roman: "Lijiye", english: "Please take (respectful)", pronunciation: "LEE-ji-yay", context: "Offering politely", speakText: "Lijiye" }
+        ],
+        funFact: "'Do' means both 'two' AND 'give'! Context tells you which one. 'Paani do' = Give water, not 'two water'!",
+        practice: "Ask politely: 'Paani dijiye' (Please give water) — use this with elders!"
+      },
+      
+      "w3-review": {
+        id: "w3-review",
+        title: "Week 3 Review",
+        category: "Review",
+        icon: "⭐",
+        phrases: [
+          { hindi: "चलो घर", roman: "Chalo ghar", english: "Let's go home", pronunciation: "CHUH-lo gur", context: "Time to go!", speakText: "Chalo ghar" },
+          { hindi: "मुझे भूख लगी है, खाना कहाँ है?", roman: "Mujhe bhookh lagi hai, khana kahan hai?", english: "I'm hungry, where is the food?", pronunciation: "MUJ-hay bhookh LUH-gee hay, KHAA-naa ka-HAAN hay", context: "Useful combo!", speakText: "Mujhe bhookh lagi hai, khana kahan hai" },
+          { hindi: "पानी दीजिए", roman: "Paani dijiye", english: "Please give water", pronunciation: "PAA-nee DEE-ji-yay", context: "Polite request", speakText: "Paani dijiye" }
+        ],
+        funFact: "You can now talk about places, ask for things politely, and express needs. Real conversation skills!",
+        practice: "At mealtime, use only Hindi: ask where food is, say you're hungry, ask for water!"
+      },
+      
+      // ===== WEEK 4: Questions & Time =====
+      "w4-questions-whatwhy": {
+        id: "w4-questions-whatwhy",
+        title: "What & Why",
+        category: "Questions",
+        icon: "❓",
+        phrases: [
+          { hindi: "क्या?", roman: "Kya?", english: "What?", pronunciation: "kyaa", context: "Asking what", speakText: "Kya" },
+          { hindi: "यह क्या है?", roman: "Yeh kya hai?", english: "What is this?", pronunciation: "yeh kyaa hay", context: "Pointing at things", speakText: "Yeh kya hai" },
+          { hindi: "क्यों?", roman: "Kyon?", english: "Why?", pronunciation: "kyohn", context: "Asking why", speakText: "Kyon" },
+          { hindi: "क्या हुआ?", roman: "Kya hua?", english: "What happened?", pronunciation: "kyaa HOO-ah", context: "Very common!", speakText: "Kya hua" }
+        ],
+        funFact: "'Kya hua' is something you'll hear ALL the time — it's the Hindi 'what's up?' or 'what happened?'",
+        practice: "Point at things and ask 'Yeh kya hai?' — learn new words from the answers!"
+      },
+      
+      "w4-questions-whenwho": {
+        id: "w4-questions-whenwho",
+        title: "When & Who",
+        category: "Questions",
+        icon: "🕐",
+        phrases: [
+          { hindi: "कब?", roman: "Kab?", english: "When?", pronunciation: "kub", context: "Asking time", speakText: "Kab" },
+          { hindi: "कौन?", roman: "Kaun?", english: "Who?", pronunciation: "kown", context: "Asking who", speakText: "Kaun" },
+          { hindi: "यह कौन है?", roman: "Yeh kaun hai?", english: "Who is this?", pronunciation: "yeh kown hay", context: "Asking about people", speakText: "Yeh kaun hai" },
+          { hindi: "कब आओगे?", roman: "Kab aaoge?", english: "When will you come?", pronunciation: "kub AA-oh-gay", context: "Asking arrival", speakText: "Kab aaoge" }
+        ],
+        funFact: "All Hindi question words start with 'K': Kya, Kyon, Kab, Kahan, Kaun, Kaise! Easy to remember!",
+        practice: "Learn the K-pattern: Kya (what), Kyon (why), Kab (when), Kahan (where), Kaun (who), Kaise (how)!"
+      },
+      
+      "w4-time-words": {
+        id: "w4-time-words",
+        title: "Time Words",
+        category: "Time",
+        icon: "📅",
+        phrases: [
+          { hindi: "आज", roman: "Aaj", english: "Today", pronunciation: "aaj", context: "This day", speakText: "Aaj" },
+          { hindi: "कल", roman: "Kal", english: "Yesterday / Tomorrow", pronunciation: "kul", context: "Context matters!", speakText: "Kal" },
+          { hindi: "अभी", roman: "Abhi", english: "Now / Right now", pronunciation: "ub-HEE", context: "This moment", speakText: "Abhi" },
+          { hindi: "बाद में", roman: "Baad mein", english: "Later", pronunciation: "baad mayn", context: "After some time", speakText: "Baad mein" }
+        ],
+        funFact: "'Kal' means BOTH yesterday AND tomorrow! You figure out which one from context. Mind-bending!",
+        practice: "Say 'Aaj main khush hoon' (Today I am happy) — combine time with feelings!"
+      },
+      
+      "w4-conversation-smalltalk": {
+        id: "w4-conversation-smalltalk",
+        title: "Small Talk",
+        category: "Conversation",
+        icon: "💭",
+        phrases: [
+          { hindi: "अच्छा", roman: "Accha", english: "Good / OK / Really?", pronunciation: "uch-CHAA", context: "Multi-purpose!", speakText: "Accha" },
+          { hindi: "ठीक है", roman: "Theek hai", english: "OK / It's fine", pronunciation: "teek hay", context: "Agreement", speakText: "Theek hai" },
+          { hindi: "पता नहीं", roman: "Pata nahin", english: "I don't know", pronunciation: "PUH-taa na-HEEN", context: "Uncertainty", speakText: "Pata nahin" },
+          { hindi: "समझ गया/गयी", roman: "Samajh gaya/gayi", english: "I understood", pronunciation: "suh-MUJH GUH-ya/GUH-yee", context: "gaya=boy, gayi=girl", speakText: "Samajh gaya" }
+        ],
+        funFact: "'Accha' is possibly the most versatile Hindi word — it can mean good, OK, really?, I see, oh!, and more!",
+        practice: "React to things with 'Accha!' today — try different tones: surprised, agreeing, questioning!"
+      },
+      
+      "w4-conversation-phone": {
+        id: "w4-conversation-phone",
+        title: "Phone & Video Calls",
+        category: "Conversation",
+        icon: "📱",
+        phrases: [
+          { hindi: "हैलो", roman: "Hello", english: "Hello (phone)", pronunciation: "heh-LOH", context: "Answering phone", speakText: "Hello" },
+          { hindi: "सुनाई दे रहा है?", roman: "Sunai de raha hai?", english: "Can you hear me?", pronunciation: "soo-NAI day RAH-ha hay", context: "Video calls!", speakText: "Sunai de raha hai" },
+          { hindi: "दिखाई दे रहा है?", roman: "Dikhai de raha hai?", english: "Can you see me?", pronunciation: "dik-HAI day RAH-ha hay", context: "Video calls!", speakText: "Dikhai de raha hai" },
+          { hindi: "बाद में बात करते हैं", roman: "Baad mein baat karte hain", english: "Let's talk later", pronunciation: "baad mayn baat KUR-tay hayn", context: "Ending call", speakText: "Baad mein baat karte hain" }
+        ],
+        funFact: "These phrases are perfect for video calls with relatives in India — very practical!",
+        practice: "On your next family video call, use these phrases for real!"
+      },
+      
+      "w4-emotions-feelings": {
+        id: "w4-emotions-feelings",
+        title: "Feelings",
+        category: "Emotions",
+        icon: "😊",
+        phrases: [
+          { hindi: "खुश", roman: "Khush", english: "Happy", pronunciation: "khoosh", context: "Feeling good", speakText: "Main khush hoon" },
+          { hindi: "थका हुआ", roman: "Thaka hua", english: "Tired", pronunciation: "TUH-kaa HOO-ah", context: "Need rest", speakText: "Main thaka hua hoon" },
+          { hindi: "बोर", roman: "Bor", english: "Bored", pronunciation: "bohr", context: "Same word!", speakText: "Main bor hoon" },
+          { hindi: "ठंडा", roman: "Thanda", english: "Cold", pronunciation: "TUN-daa", context: "Temperature", speakText: "Mujhe thanda lag raha hai" }
+        ],
+        funFact: "English words like 'bored' are commonly used in Hindi speech — it's called code-mixing!",
+        practice: "Tell someone how you feel today using 'Main ___ hoon'!"
+      },
+      
+      "w4-review": {
+        id: "w4-review",
+        title: "Week 4 Review",
+        category: "Review",
+        icon: "⭐",
+        phrases: [
+          { hindi: "आज क्या हुआ?", roman: "Aaj kya hua?", english: "What happened today?", pronunciation: "aaj kyaa HOO-ah", context: "Asking about day", speakText: "Aaj kya hua" },
+          { hindi: "सब ठीक है", roman: "Sab theek hai", english: "Everything is fine", pronunciation: "sub teek hay", context: "Common response", speakText: "Sab theek hai" },
+          { hindi: "कल बात करते हैं", roman: "Kal baat karte hain", english: "Let's talk tomorrow", pronunciation: "kul baat KUR-tay hayn", context: "Saying bye", speakText: "Kal baat karte hain" }
+        ],
+        funFact: "You now have all the building blocks for real Hindi conversations with family!",
+        practice: "Have a 2-minute Hindi-only conversation with someone!"
+      },
+      
+      // ===== WEEK 5: Putting It Together =====
+      "w5-phrases-useful": {
+        id: "w5-phrases-useful",
+        title: "Useful Expressions",
+        category: "Phrases",
+        icon: "💬",
+        phrases: [
+          { hindi: "कोई बात नहीं", roman: "Koi baat nahin", english: "No problem / It's OK", pronunciation: "koy baat na-HEEN", context: "Very useful!", speakText: "Koi baat nahin" },
+          { hindi: "बहुत बढ़िया", roman: "Bahut badhiya", english: "Very good / Excellent", pronunciation: "ba-HOOT buh-DEE-ya", context: "Praise!", speakText: "Bahut badhiya" },
+          { hindi: "एक मिनट", roman: "Ek minute", english: "One minute / Wait", pronunciation: "ek MIN-it", context: "Asking to wait", speakText: "Ek minute" },
+          { hindi: "फिर से", roman: "Phir se", english: "Again", pronunciation: "fir say", context: "Repeat please", speakText: "Phir se" }
+        ],
+        funFact: "'Koi baat nahin' is the Hindi 'no worries' — you'll hear it constantly!",
+        practice: "Use 'Bahut badhiya!' to praise someone today!"
+      },
+      
+      "w5-final": {
+        id: "w5-final",
+        title: "You Did It!",
+        category: "Final",
+        icon: "🎉",
+        phrases: [
+          { hindi: "नमस्ते! आप कैसे हैं?", roman: "Namaste! Aap kaise hain?", english: "Hello! How are you?", pronunciation: "nuh-MUS-tay! aap KAY-say hayn", context: "Greeting", speakText: "Namaste! Aap kaise hain?" },
+          { hindi: "मैं ठीक हूँ, आप सुनाइए", roman: "Main theek hoon, aap sunaiye", english: "I'm fine, tell me about you", pronunciation: "mayn teek hoon, aap soo-NAI-yay", context: "Polite response", speakText: "Main theek hoon, aap sunaiye" },
+          { hindi: "बहुत अच्छा लगा आपसे मिलके", roman: "Bahut accha laga aapse milke", english: "It was great to meet you", pronunciation: "ba-HOOT uch-CHAA LUH-gaa AAP-say MIL-kay", context: "Saying goodbye", speakText: "Bahut accha laga aapse milke" }
+        ],
+        funFact: "You've completed 30 days of Hindi! You know 100+ phrases for real conversations with family!",
+        practice: "Call a relative and have a full Hindi conversation using everything you've learned!"
+      }
+    };
+    
+    // ==========================================
+    // COURSE STRUCTURE
+    // This defines the ORDER of lessons
+    // Change this to reorder, add weeks, etc.
+    // ==========================================
+    
+    const courseStructure = {
+      title: "Hindi for Family",
+      description: "30 days to conversation",
+      weeks: [
+        {
+          number: 1,
+          title: "Week 1",
+          subtitle: "Foundations",
+          lessons: [
+            "w1-greetings-hello",
+            "w1-greetings-howareyou", 
+            "w1-manners-thanks",
+            "w1-numbers-1to5",
+            "w1-numbers-6to10",
+            "w1-identity-aboutme",
+            "w1-review"
+          ]
+        },
+        {
+          number: 2,
+          title: "Week 2",
+          subtitle: "Family & Basics",
+          lessons: [
+            "w2-basics-yesno",
+            "w2-family-parents",
+            "w2-family-grandparents",
+            "w2-family-auntsuncles",
+            "w2-expressions-wantlike",
+            "w2-vocab-things",
+            "w2-review"
+          ]
+        },
+        {
+          number: 3,
+          title: "Week 3",
+          subtitle: "Actions & Places",
+          lessons: [
+            "w3-actions-comego",
+            "w3-directions-herethere",
+            "w3-vocab-places1",
+            "w3-vocab-places2",
+            "w3-needs-hungrythirsty",
+            "w3-actions-givetake",
+            "w3-review"
+          ]
+        },
+        {
+          number: 4,
+          title: "Week 4",
+          subtitle: "Questions & Time",
+          lessons: [
+            "w4-questions-whatwhy",
+            "w4-questions-whenwho",
+            "w4-time-words",
+            "w4-conversation-smalltalk",
+            "w4-conversation-phone",
+            "w4-emotions-feelings",
+            "w4-review"
+          ]
+        },
+        {
+          number: 5,
+          title: "Week 5",
+          subtitle: "Putting It Together",
+          lessons: [
+            "w5-phrases-useful",
+            "w5-final"
+          ]
+        }
+      ]
+    };
+    
+    // ==========================================
+    // HELPER: Get flat list of all lesson IDs in order
+    // ==========================================
+    
+    function getAllLessonIds() {
+      const ids = [];
+      courseStructure.weeks.forEach(week => {
+        week.lessons.forEach(lessonId => {
+          ids.push(lessonId);
+        });
+      });
+      return ids;
+    }
+    
+    function getTotalLessons() {
+      return getAllLessonIds().length;
+    }
+    
+    function getLessonIndex(lessonId) {
+      return getAllLessonIds().indexOf(lessonId);
+    }
+    
+    function getPreviousLessonId(lessonId) {
+      const allIds = getAllLessonIds();
+      const index = allIds.indexOf(lessonId);
+      if (index > 0) {
+        return allIds[index - 1];
+      }
+      return null;
+    }
+    
+    // ==========================================
+    // APP STATE
+    // ==========================================
+    
+    let state = {
+      currentView: 'home',
+      currentWeek: 1,
+      currentLessonId: null,
+      completedLessons: [], // Array of lesson IDs
+      quizState: {
+        questions: [],
+        currentQuestion: 0,
+        score: 0,
+        answered: false,
+        selectedAnswer: null,
+        showResult: false
+      }
+    };
+
+    // ==========================================
+    // STORAGE - with migration support
+    // ==========================================
+    
+    function saveProgress() {
+      try {
+        const data = {
+          version: COURSE_VERSION,
+          completedLessons: state.completedLessons,
+          savedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.log('Could not save progress:', e);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          
+          // Handle old format (day numbers) - migrate to IDs
+          if (data.completedDays && !data.completedLessons) {
+            console.log('Migrating from old format...');
+            state.completedLessons = migrateFromDayNumbers(data.completedDays);
+            saveProgress(); // Save in new format
+          } else if (data.completedLessons) {
+            // Filter out any lesson IDs that no longer exist
+            state.completedLessons = data.completedLessons.filter(id => lessonDatabase[id]);
+          }
+        }
+      } catch (e) {
+        console.log('Could not load progress:', e);
+      }
+    }
+    
+    // Migration helper: convert old day numbers to lesson IDs
+    function migrateFromDayNumbers(dayNumbers) {
+      const allIds = getAllLessonIds();
+      const lessonIds = [];
+      
+      dayNumbers.forEach(dayNum => {
+        // Day numbers were 1-indexed, array is 0-indexed
+        const index = dayNum - 1;
+        if (index >= 0 && index < allIds.length) {
+          lessonIds.push(allIds[index]);
+        }
+      });
+      
+      return lessonIds;
+    }
+
+    // ==========================================
+    // TEXT TO SPEECH
+    // ==========================================
+    
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'hi-IN';
+        utterance.rate = 0.8;
+        
+        const voices = window.speechSynthesis.getVoices();
+        const hindiVoice = voices.find(v => v.lang.includes('hi'));
+        if (hindiVoice) {
+          utterance.voice = hindiVoice;
+        }
+        
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Load voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    // ==========================================
+    // RENDER FUNCTIONS
+    // ==========================================
+    
+    function render() {
+      updateProgress();
+      renderWeekTabs();
+      
+      if (state.currentView === 'home') {
+        document.getElementById('homeView').classList.remove('hidden');
+        document.getElementById('lessonView').classList.remove('active');
+        renderDaysGrid();
+      } else {
+        document.getElementById('homeView').classList.add('hidden');
+        document.getElementById('lessonView').classList.add('active');
+        renderLesson();
+      }
+      
+      // Update tagline and version
+      document.getElementById('tagline').textContent = courseStructure.description;
+      document.getElementById('versionInfo').textContent = `v${COURSE_VERSION} • ${getTotalLessons()} lessons`;
+    }
+
+    function updateProgress() {
+      const completed = state.completedLessons.length;
+      const total = getTotalLessons();
+      const percent = (completed / total) * 100;
+      
+      document.getElementById('progressStats').textContent = `${completed}/${total} days`;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+    }
+    
+    function renderWeekTabs() {
+      const tabsContainer = document.getElementById('weekTabs');
+      let html = '';
+      
+      courseStructure.weeks.forEach(week => {
+        const isActive = week.number === state.currentWeek;
+        html += `
+          <button class="week-tab ${isActive ? 'active' : ''}" 
+                  data-week="${week.number}"
+                  onclick="switchWeek(${week.number})">
+            ${week.title}
+          </button>
+        `;
+      });
+      
+      tabsContainer.innerHTML = html;
+    }
+
+    function renderDaysGrid() {
+      const grid = document.getElementById('daysGrid');
+      const currentWeekData = courseStructure.weeks.find(w => w.number === state.currentWeek);
+      
+      if (!currentWeekData) {
+        grid.innerHTML = '<p>Week not found</p>';
+        return;
+      }
+      
+      let html = '';
+      
+      currentWeekData.lessons.forEach((lessonId, indexInWeek) => {
+        const lesson = lessonDatabase[lessonId];
+        if (!lesson) return;
+        
+        const globalIndex = getLessonIndex(lessonId);
+        const dayNumber = globalIndex + 1;
+        
+        const isCompleted = state.completedLessons.includes(lessonId);
+        const previousLessonId = getPreviousLessonId(lessonId);
+        const previousCompleted = !previousLessonId || state.completedLessons.includes(previousLessonId);
+        const isLocked = !isCompleted && !previousCompleted;
+        const isCurrent = !isLocked && !isCompleted;
+        
+        html += `
+          <div class="day-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}" 
+               data-lesson-id="${lessonId}"
+               onclick="${isLocked ? '' : `openLesson('${lessonId}')`}">
+            <div class="day-icon">${lesson.icon}</div>
+            <div class="day-info">
+              <div class="day-number">Day ${dayNumber}</div>
+              <div class="day-title">${lesson.title}</div>
+            </div>
+            <div class="day-status ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isLocked ? 'locked' : ''}">
+              ${isCompleted ? '✓' : (isCurrent ? '→' : '🔒')}
+            </div>
+          </div>
+        `;
+      });
+      
+      grid.innerHTML = html;
+    }
+
+    function renderLesson() {
+      const lesson = lessonDatabase[state.currentLessonId];
+      if (!lesson) return;
+      
+      document.getElementById('lessonIcon').textContent = lesson.icon;
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonCategory').textContent = lesson.category;
+      document.getElementById('funFactText').textContent = lesson.funFact;
+      document.getElementById('practiceText').textContent = lesson.practice;
+      
+      // Render phrases
+      let phrasesHtml = '';
+      lesson.phrases.forEach((phrase, index) => {
+        const speakText = phrase.speakText.replace(/'/g, "\\'");
+        phrasesHtml += `
+          <div class="phrase-card" onclick="speak('${speakText}')">
+            <div class="phrase-main">
+              <div>
+                <div class="phrase-hindi hindi">${phrase.hindi}</div>
+                <div class="phrase-roman">${phrase.roman}</div>
+              </div>
+              <button class="phrase-speak" onclick="event.stopPropagation(); speak('${speakText}')">
+                🔊
+              </button>
+            </div>
+            <div class="phrase-english">${phrase.english}</div>
+            <div class="phrase-meta">
+              <span class="phrase-pronunciation">${phrase.pronunciation}</span>
+              <span class="phrase-context">${phrase.context}</span>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('phrasesList').innerHTML = phrasesHtml;
+      
+      // Reset quiz state
+      resetQuiz();
+      
+      // Show learn tab by default
+      switchTab('learn');
+    }
+
+    // ==========================================
+    // QUIZ SYSTEM
+    // ==========================================
+    
+    function generateQuiz() {
+      const lesson = lessonDatabase[state.currentLessonId];
+      if (!lesson) return [];
+      
+      const questions = [];
+      const phrases = [...lesson.phrases];
+      
+      // Generate questions (up to 4)
+      const numQuestions = Math.min(4, phrases.length);
+      
+      for (let i = 0; i < numQuestions; i++) {
+        const phrase = phrases[i];
+        const isHindiToEnglish = Math.random() > 0.5;
+        
+        // Get wrong answers from other phrases
+        const otherPhrases = phrases.filter((_, idx) => idx !== i);
+        const wrongAnswers = otherPhrases
+          .slice(0, 3)
+          .map(p => isHindiToEnglish ? p.english : p.roman);
+        
+        // Add generic wrong answers if needed
+        const genericWrong = isHindiToEnglish 
+          ? ['Good morning', 'Thank you', 'Goodbye', 'I am fine', 'Where is it?', 'Please help', 'See you later']
+          : ['Namaste', 'Shukriya', 'Theek hai', 'Bahut accha', 'Kya hua', 'Chalo', 'Paani'];
+        
+        while (wrongAnswers.length < 3) {
+          const wrong = genericWrong[Math.floor(Math.random() * genericWrong.length)];
+          if (!wrongAnswers.includes(wrong) && wrong !== (isHindiToEnglish ? phrase.english : phrase.roman)) {
+            wrongAnswers.push(wrong);
+          }
+        }
+        
+        const correctAnswer = isHindiToEnglish ? phrase.english : phrase.roman;
+        const allAnswers = [correctAnswer, ...wrongAnswers.slice(0, 3)].sort(() => Math.random() - 0.5);
+        
+        questions.push({
+          question: isHindiToEnglish ? phrase.roman : phrase.english,
+          prompt: isHindiToEnglish ? 'What does this mean?' : 'How do you say this in Hindi?',
+          options: allAnswers,
+          correct: correctAnswer,
+          hindi: phrase.hindi,
+          speakText: phrase.speakText
+        });
+      }
+      
+      return questions;
+    }
+
+    function resetQuiz() {
+      state.quizState = {
+        questions: generateQuiz(),
+        currentQuestion: 0,
+        score: 0,
+        answered: false,
+        selectedAnswer: null,
+        showResult: false
+      };
+    }
+
+    function renderQuiz() {
+      const { questions, currentQuestion, score, answered, selectedAnswer, showResult } = state.quizState;
+      const quizContent = document.getElementById('quizContent');
+      const quizProgress = document.getElementById('quizProgress');
+      
+      // Render progress dots
+      let progressHtml = '';
+      for (let i = 0; i < questions.length; i++) {
+        let dotClass = '';
+        if (i < currentQuestion) dotClass = 'answered';
+        else if (i === currentQuestion && !showResult) dotClass = 'current';
+        else if (showResult) dotClass = 'answered';
+        progressHtml += `<div class="quiz-dot ${dotClass}"></div>`;
+      }
+      quizProgress.innerHTML = progressHtml;
+      
+      // Show result or question
+      if (showResult) {
+        const percent = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+        let message = '';
+        if (percent === 100) message = 'Perfect! Bahut badhiya! 🌟';
+        else if (percent >= 75) message = 'Great job! Keep it up!';
+        else if (percent >= 50) message = 'Good effort! Practice makes perfect!';
+        else message = 'Keep practicing! You\'ll get there!';
+        
+        const dayNumber = getLessonIndex(state.currentLessonId) + 1;
+        
+        quizContent.innerHTML = `
+          <div class="quiz-result">
+            <div class="quiz-score">${score}/${questions.length}</div>
+            <p class="quiz-message">${message}</p>
+          </div>
+          <button class="btn btn-primary" onclick="completeLesson()">
+            Complete Day ${dayNumber} ✓
+          </button>
+          <button class="btn btn-secondary" style="margin-top: 10px" onclick="retryQuiz()">
+            Try Again
+          </button>
+        `;
+        return;
+      }
+      
+      if (questions.length === 0) {
+        quizContent.innerHTML = `
+          <p style="text-align: center; color: var(--text-secondary);">No quiz for this lesson.</p>
+          <button class="btn btn-primary" style="margin-top: 20px" onclick="completeLesson()">
+            Complete Lesson ✓
+          </button>
+        `;
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      if (!q) return;
+      
+      let optionsHtml = '';
+      q.options.forEach((option) => {
+        let optionClass = '';
+        if (answered) {
+          if (option === q.correct) optionClass = 'correct';
+          else if (option === selectedAnswer) optionClass = 'incorrect';
+        } else if (option === selectedAnswer) {
+          optionClass = 'selected';
+        }
+        const escapedOption = option.replace(/'/g, "\\'");
+        optionsHtml += `
+          <button class="quiz-option ${optionClass}" 
+                  onclick="selectAnswer('${escapedOption}')"
+                  ${answered ? 'disabled' : ''}>
+            ${option}
+          </button>
+        `;
+      });
+      
+      quizContent.innerHTML = `
+        <div class="quiz-question">${q.question}</div>
+        <p class="quiz-prompt">${q.prompt}</p>
+        <div class="quiz-options">${optionsHtml}</div>
+        ${answered ? `
+          <button class="btn btn-primary" style="margin-top: 20px" onclick="nextQuestion()">
+            ${currentQuestion < questions.length - 1 ? 'Next Question →' : 'See Results'}
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function selectAnswer(answer) {
+      if (state.quizState.answered) return;
+      
+      state.quizState.selectedAnswer = answer;
+      state.quizState.answered = true;
+      
+      const q = state.quizState.questions[state.quizState.currentQuestion];
+      if (answer === q.correct) {
+        state.quizState.score++;
+      }
+      
+      renderQuiz();
+    }
+
+    function nextQuestion() {
+      const { questions, currentQuestion } = state.quizState;
+      
+      if (currentQuestion < questions.length - 1) {
+        state.quizState.currentQuestion++;
+        state.quizState.answered = false;
+        state.quizState.selectedAnswer = null;
+      } else {
+        state.quizState.showResult = true;
+      }
+      
+      renderQuiz();
+    }
+
+    function retryQuiz() {
+      resetQuiz();
+      renderQuiz();
+    }
+
+    function completeLesson() {
+      if (!state.completedLessons.includes(state.currentLessonId)) {
+        state.completedLessons.push(state.currentLessonId);
+        saveProgress();
+      }
+      goHome();
+    }
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+    
+    function openLesson(lessonId) {
+      if (!lessonDatabase[lessonId]) return;
+      
+      state.currentLessonId = lessonId;
+      state.currentView = 'lesson';
+      render();
+      
+      // Scroll to top
+      window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+      state.currentView = 'home';
+      state.currentLessonId = null;
+      render();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.lesson-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === tabName);
+      });
+      
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      if (tabName === 'learn') {
+        document.getElementById('learnTab').classList.add('active');
+      } else {
+        document.getElementById('quizTab').classList.add('active');
+        renderQuiz();
+      }
+    }
+
+    function switchWeek(weekNumber) {
+      state.currentWeek = weekNumber;
+      render();
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    
+    document.getElementById('backBtn').addEventListener('click', goHome);
+    
+    document.getElementById('startQuizBtn').addEventListener('click', () => {
+      switchTab('quiz');
+    });
+    
+    document.querySelectorAll('.lesson-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        switchTab(tab.dataset.tab);
+      });
+    });
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    
+    loadProgress();
+    render();
+  </script>
+</body>
+</html>
